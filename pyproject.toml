@@ -1,0 +1,37 @@
+[project]
+name = "micro-war"
+version = "0.2.0"
+description = "微观战争：肿瘤-免疫-药物动态交互的时空仿真"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26.0",
+    "matplotlib>=3.8.0",
+    "scipy>=1.12.0",
+    "plotly>=5.0.0",
+    "dash>=2.0.0",
+    "tqdm>=4.62.0",
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "websockets>=12.0",
+    "jinja2>=3.1.0",
+    "aiofiles>=23.0.0",
+    "scikit-fem>=0.0.1",
+]
+
+[project.scripts]
+micro-war = "micro_war.main:main"
+micro-war-web = "micro_war.web.app:main"
+
+[tool.uv]
+package = true
+
+[tool.black]
+line-length = 88
+target-version = ['py310']
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true

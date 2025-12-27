@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro-War: Tumor-Immune-Drug Simulation</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>🔬 Micro-War: Tumor-Immune-Drug Dynamics Simulation</h1>
+            <p>Real-time observation of tumor growth, immune response, and drug therapy interactions</p>
+        </header>
+        
+        <main class="main-content">
+            <section class="control-panel">
+                <h3>🎮 Simulation Control</h3>
+                <div class="control-group">
+                    <button id="initBtn" class="btn btn-primary">Initialize</button>
+                    <button id="startBtn" class="btn btn-success" disabled>Start</button>
+                    <button id="pauseBtn" class="btn btn-warning" disabled>Pause</button>
+                    <button id="stepBtn" class="btn btn-info" disabled>Step</button>
+                    <button id="resetBtn" class="btn btn-danger">Reset</button>
+                </div>
+                
+                <div class="status-panel">
+                    <div class="status-item">
+                        <span class="status-label">Status:</span>
+                        <span id="simStatus" class="status-value">Not Initialized</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Connection:</span>
+                        <span id="wsStatus" class="status-value">Disconnected</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Method:</span>
+                        <select id="methodSelect" class="method-select">
+                            <option value="fdm">Finite Difference (FDM)</option>
+                            <option value="fem">Finite Element (FEM)</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="visualization-panel">
+                <h3>🎨 Real-time Visualization</h3>
+                <div class="canvas-container">
+                    <canvas id="simulationCanvas" width="600" height="600"></canvas>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card tumor-card">
+                        <div class="stat-icon">🔴</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Tumor Cells</div>
+                            <div class="stat-value" id="tumorCount">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card immune-card">
+                        <div class="stat-icon">🟢</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Immune Cells</div>
+                            <div class="stat-value" id="immuneCount">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card drug-card">
+                        <div class="stat-icon">🔵</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Drug Concentration</div>
+                            <div class="stat-value" id="drugCount">0</div>
+                        </div>
+                    </div>
+                    <div class="stat-card time-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-content">
+                            <div class="stat-label">Time Step</div>
+                            <div class="stat-value" id="timeStep">0</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="parameter-panel">
+                <h3>⚙️ Real-time Parameter Adjustment</h3>
+                <div class="param-tabs">
+                    <button class="tab-btn active" data-tab="tumor">Tumor Parameters</button>
+                    <button class="tab-btn" data-tab="immune">Immune Parameters</button>
+                    <button class="tab-btn" data-tab="drug">Drug Parameters</button>
+                </div>
+                
+                <div class="tab-content active" id="tumor-tab">
+                    <div class="param-group">
+                        <label>Diffusion Coefficient (D_T): <span id="D_T_value">0.05</span></label>
+                        <input type="range" id="D_T" min="0.01" max="0.2" step="0.01" value="0.05">
+                    </div>
+                    <div class="param-group">
+                        <label>Growth Rate (ρ): <span id="rho_value">0.02</span></label>
+                        <input type="range" id="rho" min="0.01" max="0.2" step="0.01" value="0.02">
+                    </div>
+                    <div class="param-group">
+                        <label>Immune Kill Rate (α): <span id="alpha_value">0.3</span></label>
+                        <input type="range" id="alpha" min="0.01" max="0.5" step="0.01" value="0.3">
+                    </div>
+                    <div class="param-group">
+                        <label>Drug Kill Rate (β): <span id="beta_value">0.4</span></label>
+                        <input type="range" id="beta" min="0.01" max="0.5" step="0.01" value="0.4">
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="immune-tab">
+                    <div class="param-group">
+                        <label>Diffusion Coefficient (D_I): <span id="D_I_value">0.2</span></label>
+                        <input type="range" id="D_I" min="0.05" max="1.0" step="0.05" value="0.2">
+                    </div>
+                    <div class="param-group">
+                        <label>Recruitment Rate (γ): <span id="gamma_value">0.1</span></label>
+                        <input type="range" id="gamma" min="0.01" max="0.2" step="0.01" value="0.1">
+                    </div>
+                    <div class="param-group">
+                        <label>Death Rate (δ): <span id="delta_value">0.01</span></label>
+                        <input type="range" id="delta" min="0.001" max="0.1" step="0.001" value="0.01">
+                    </div>
+                    <div class="param-group">
+                        <label>Chemotaxis Coefficient (χ): <span id="chi_value">0.0</span></label>
+                        <input type="range" id="chi" min="0" max="0.1" step="0.01" value="0.0">
+                    </div>
+                </div>
+                
+                <div class="tab-content" id="drug-tab">
+                    <div class="param-group">
+                        <label>Diffusion Coefficient (D_C): <span id="D_C_value">0.8</span></label>
+                        <input type="range" id="D_C" min="0.1" max="2.0" step="0.1" value="0.8">
+                    </div>
+                    <div class="param-group">
+                        <label>Decay Rate (η): <span id="eta_value">0.02</span></label>
+                        <input type="range" id="eta" min="0.001" max="0.1" step="0.001" value="0.02">
+                    </div>
+                    <div class="param-group">
+                        <label>Drug Dose: <span id="dose_value">5.0</span></label>
+                        <input type="range" id="dose" min="1" max="20" step="1" value="5.0">
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button id="applyParamsBtn" class="btn btn-primary">Apply Parameters</button>
+                    <button id="injectDrugBtn" class="btn btn-success">💉 Inject Drug</button>
+                    <button id="resetParamsBtn" class="btn btn-secondary">Reset Parameters</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="/static/simulation.js"></script>
+</body>
+</html>
